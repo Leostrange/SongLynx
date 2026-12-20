@@ -1,0 +1,70 @@
+name: Publish Qwen2.5 model to Models v1
+on:
+  push:
+    branches:
+      - release/qwen25-model-v1
+    paths:
+      - .github/workflows/publish-qwen25-model.yml
+permissions:
+  contents: write
+concurrency:
+  group: publish-qwen25-model-v1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      MODEL: qwen2.5-1.5b-instruct-q4_k_m.gguf
+      SHA: 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+    steps:
+      - name: Fetch and verify the two original Drive parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --connect-timeout 30 'https://drive.usercontent.google.com/download?id=1S-3ushmBPeMGlFZXYIj7wkbs90kPhMw_&export=download&confirm=t' -o "$MODEL.part01"
+          curl -fL --retry 3 --connect-timeout 30 'https://drive.usercontent.google.com/download?id=1bZk8CMMgrfo-z3bIyxPCkM3bk7ZNif9d&export=download&confirm=t' -o "$MODEL.part02"
+          test "$(stat -c %s "$MODEL.part01")" = 734003200
+          test "$(stat -c %s "$MODEL.part02")" = 383317536
+          printf '%s  %s\n' 699ef4587b2340a5429b0f3005db8e605810b0dddb8ea2f2a1086d838f754724 "$MODEL.part01" 6caeaae208d85d9c755119dec96d2f7dd83199e7e91f24a30208d93611243c5d "$MODEL.part02" | sha256sum -c -
+          cat "$MODEL.part01" "$MODEL.part02" > "$MODEL"
+          test "$(stat -c %s "$MODEL")" = 1117320736
+          printf '%s  %s\n' "$SHA" "$MODEL" | sha256sum -c -
+          test "$(head -c 4 "$MODEL")" = GGUF
+      - name: Add verified asset without replacing existing models
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view models-v1 --json assets > assets.json
+          if jq -e --arg name "$MODEL" '.assets[] | select(.name == $name)' assets.json >/dev/null; then
+            echo "Asset already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release upload models-v1 "$MODEL"
+          gh api "repos/$GH_REPO/releases/tags/models-v1" > release.json
+          jq -e --arg name "$MODEL" --arg digest "sha256:$SHA" '.assets[] | select(.name == $name and .size == 1117320736 and .digest == $digest and .state == "uploaded")' release.json
+      - name: Update release description and attribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view models-v1 --json body --jq .body > release-notes.md
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("release-notes.md")
+          s = p.read_text()
+          s = s.replace("All five assets were verified", "All six assets were verified")
+          row = "| qwen2.5-1.5b-instruct-q4_k_m.gguf | 1117320736 | 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e | Apache-2.0 |"
+          if row not in s:
+              lines = s.splitlines()
+              indexes = [i for i,l in enumerate(lines) if l.strip().startswith("|") and "magenta-rt2-small-q8_0.gguf" in l]
+              if indexes:
+                  lines.insert(indexes[-1]+1,row)
+                  s = "\n".join(lines)+"\n"
+              else:
+                  s += "\n" + row + "\n"
+          s += "\nQwen2.5-1.5B-Instruct Q4_K_M: Qwen team, [original GGUF model and license](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF), Apache-2.0. Optional language model, distinct from Qwen3-Embedding.\n"
+          p.write_text(s)
+          PY
+          gh release edit models-v1 --notes-file release-notes.md
