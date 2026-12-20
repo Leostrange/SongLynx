@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/songlynx-banner.webp" alt="SongLynx — Local AI songs offline" width="100%">
+</p>
+
 # Songlynx
 
 **Локальные AI-песни офлайн.** Бесплатное Android-приложение: генерация
