@@ -22,6 +22,9 @@
   по секциям (куплеты ACE-Step + инструментальные вставки Magenta).
 - Опциональная локальная LLM Qwen2.5-1.5B-Instruct (llama.cpp) для
   генерации промптов стиля и текстов песен офлайн.
+- Опциональная локальная генерация обложек треков (Segmind Vega
+  Q4_0, движок stable-diffusion.cpp) — обложки создаются на
+  устройстве, без серверов.
 
 ## Честно о скорости
 
@@ -40,4 +43,5 @@ VAE — больше половины времени. Замеры: 60 с тре
 Только свободные движки и веса — [LICENSES.md](LICENSES.md):
 ACE-Step и acestep.cpp (MIT), Qwen3-Embedding (Apache 2.0),
 Qwen2.5-1.5B-Instruct (Apache 2.0), llama.cpp (MIT),
+Segmind Vega (Apache 2.0), stable-diffusion.cpp (MIT),
 Magenta RealTime 2 (веса CC BY 4.0, Google DeepMind; код Apache 2.0).
