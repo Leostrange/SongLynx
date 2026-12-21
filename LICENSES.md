@@ -11,6 +11,9 @@
 - **llama.cpp** (движок инференса LLM) — MIT License.
 - **Segmind Vega** (опциональная модель локальной генерации обложек
   треков, квантование Q4_0 выполнено нами) — Apache License 2.0.
+  Автор исходной модели — Segmind; изменения: квантование исходных
+  safetensors-весов в GGUF Q4_0. Распространяется как отдельный release asset
+  [`segmind-vega-q4_0.gguf`](https://github.com/Leostrange/SongLynx/releases/download/models-v1/segmind-vega-q4_0.gguf).
 - **stable-diffusion.cpp** (движок инференса генерации изображений) —
   MIT License.
 - **Magenta RealTime 2** (инструментальный генератор, план):
