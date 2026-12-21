@@ -65,7 +65,6 @@ stable-diffusion.cpp. Опциональная модель, скачивает�
 | segmind-vega-q4_0.gguf | Генерация обложек треков локально | 1 640 958 624 | 377018b87b3511cd8c1b9edb1c2be0d2e98d51ac9d335d62aa81159516d0af08 |
 
 Лицензия весов — Apache License 2.0 (Segmind), движок
-stable-diffusion.cpp — MIT. Файл меньше 2 GiB; пока хостится частями
-по 700 МиБ на Google Drive (папка SongLynx models, манифест
-`MANIFEST_VEGA.md` с SHA-256 частей и склейкой), в релиз GitHub
-интеграцией не заливается.
+stable-diffusion.cpp — MIT. Файл меньше 2 GiB и опубликован одним release asset в релизе `models-v1`.
+[Скачать segmind-vega-q4_0.gguf](https://github.com/Leostrange/SongLynx/releases/download/models-v1/segmind-vega-q4_0.gguf).
+Перед публикацией проверены размер и SHA-256 после склейки трёх частей.
