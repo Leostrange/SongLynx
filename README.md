@@ -8,7 +8,12 @@
 музыки и песен с вокалом прямо на телефоне и планшете, без серверов и
 подписок. Модели скачиваются один раз и работают офлайн.
 
+*Free offline Android app for local AI music, vocal song, and album cover generation on-device (ARM64) using ACE-Step 1.5 (acestep.cpp / GGML), Qwen2.5-1.5B-Instruct (llama.cpp), Segmind Vega (stable-diffusion.cpp), and Magenta RealTime 2 Small.*
 
+## Скачать
+
+- Последний APK: [Releases](https://github.com/Leostrange/SongLynx/releases/latest) (Android 10+, ARM64)
+- Зеркало моделей: [models-v1](https://github.com/Leostrange/SongLynx/releases/tag/models-v1)
 
 ## Возможности
 
@@ -18,8 +23,9 @@
   пресеты, обучение каждой настройке с иллюстрациями.
 - Генерация в фоне с уведомлением и оценкой остатка времени.
 - Коллекция треков, плеер с waveform, сохранение в папку, шаринг.
-- Планы: быстрый инструментал Magenta RealTime 2 Small и гибрид
-  по секциям (куплеты ACE-Step + инструментальные вставки Magenta).
+- Быстрый инструментал Magenta RealTime 2 Small (нативная библиотека
+  `libsonglynx_magenta.so` включена в `0.4.0`, веса опубликованы в `models-v1`).
+  В планах — гибридная генерация по секциям (куплеты ACE-Step + инструментальные вставки Magenta).
 - Опциональная локальная LLM Qwen2.5-1.5B-Instruct (llama.cpp) для
   генерации промптов стиля и текстов песен офлайн.
 - Опциональная локальная генерация обложек треков (Segmind Vega
@@ -34,9 +40,11 @@ VAE — больше половины времени. Замеры: 60 с тре
 
 ## Модели
 
-Список, размеры, SHA-256 и лицензии — [MODELS.md](MODELS.md).
+Список, размеры, SHA-256 и прямые ссылки — [MODELS.md](MODELS.md) и
+[RELEASE_MODELS_V1.md](RELEASE_MODELS_V1.md).
 Модели хранятся на устройстве в `Download/SongPress/models`
 (историческое имя папки, совместимость с ранними версиями).
+Логи диагностики сохраняются в `Download/SongLynx/Logs`.
 
 ## Лицензии
 
