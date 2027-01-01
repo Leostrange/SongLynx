@@ -8,6 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Build ARM64 JNI library
@@ -15,15 +16,11 @@ jobs:
         run: |
           set -euo pipefail
           NDK="${ANDROID_NDK_LATEST_HOME:-}"
-          if [ ! -x "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++" ]; then
-            echo "Android NDK not present on runner" >&2
-            exit 1
-          fi
           CXX="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++"
+          test -x "$CXX"
           mkdir -p output
           "$CXX" -std=c++17 -O3 -march=armv8.2-a+dotprod+fp16 -fPIC -shared -static-libstdc++ -Wl,--no-undefined -Wl,-soname,libsonglynx_mp3.so -Iengine mp3_jni.cpp -o output/libsonglynx_mp3.so
           readelf -h output/libsonglynx_mp3.so
-          readelf -d output/libsonglynx_mp3.so
           for sym in mp3Create mp3Encode mp3Flush mp3Free; do
             readelf --wide -Ws output/libsonglynx_mp3.so | grep "Java_app_songpress_android_engine_LocalAudioFormat_$sym"
           done
@@ -32,5 +29,26 @@ jobs:
         with:
           name: songlynx-mp3-arm64
           path: output/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare app sources and prebuilt libraries
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/Leostrange/SongLynx/releases/download/v0.4.3/SongLynx-0.4.3-sources.zip -o /tmp/songlynx-sources.zip
+          mkdir -p /tmp/songlynx-build
+          unzip -q /tmp/songlynx-sources.zip -d /tmp/songlynx-build
+          cp -a app-project/. /tmp/songlynx-build/app-project/
+          cp output/libsonglynx_mp3.so /tmp/songlynx-build/prebuilt-release-libs/arm64-v8a/
+      - name: Compile Android APK
+        working-directory: /tmp/songlynx-build/app-project
+        run: bash ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: songlynx-build39-debug-validation
+          path: /tmp/songlynx-build/app-project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
